@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -55,6 +55,7 @@ class BookingLogicTests(TestCase):
         self.assertEqual(book_session(self.session, self.a).status, Booking.Status.CONFIRMED)
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class ApiTests(TestCase):
     def setUp(self):
         self.trainer = make_user("t", Profile.Role.TRAINER)
@@ -88,6 +89,7 @@ class ApiTests(TestCase):
         self.assertEqual(self.client.post(f"/api/bookings/{b.id}/cancel/").status_code, 404)
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class TrainerViewTests(TestCase):
     def setUp(self):
         self.trainer = make_user("t", Profile.Role.TRAINER)

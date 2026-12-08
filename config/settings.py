@@ -16,6 +16,12 @@ DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
+# Despliegue en Vercel (funciones serverless): se aceptan los dominios *.vercel.app.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+if ON_VERCEL:
+    ALLOWED_HOSTS += [".vercel.app"]
+    CSRF_TRUSTED_ORIGINS += ["https://*.vercel.app"]
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -57,12 +63,19 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+# Con DATABASE_URL se usa PostgreSQL. Sin ella: SQLite local, o en /tmp si se ejecuta en Vercel
+# (en ese caso la base se crea y se rellena con datos de ejemplo al arrancar cada instancia).
+SQLITE_PATH = Path("/tmp/reservafit.sqlite3") if ON_VERCEL else BASE_DIR / "db.sqlite3"
 DATABASES = {
     "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
+        default=f"sqlite:///{SQLITE_PATH}",
+        conn_max_age=0 if ON_VERCEL else 600,
     )
 }
+USES_EPHEMERAL_DB = ON_VERCEL and not os.environ.get("DATABASE_URL")
+if USES_EPHEMERAL_DB:
+    # La sesión va firmada en la cookie para no depender de la base de datos de cada instancia.
+    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -83,6 +96,11 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+if ON_VERCEL:
+    # En Vercel no hay collectstatic: WhiteNoise sirve los ficheros directamente desde las apps.
+    STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
+    WHITENOISE_USE_FINDERS = True
+    WHITENOISE_AUTOREFRESH = False
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

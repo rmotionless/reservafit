@@ -2,6 +2,8 @@
 
 Aplicación web para gestionar las reservas de clases de un centro deportivo pequeño. Proyecto Fin de Máster del Máster en Desarrollo Web Full Stack (Conquer Blocks).
 
+**Demo en producción:** https://reservafit-wofa.onrender.com (usuarios de prueba más abajo; la primera carga puede tardar un minuto porque el plan gratuito suspende el servicio sin uso).
+
 - **Backend:** Django 5.2 + Django REST Framework, PostgreSQL en producción (SQLite en local).
 - **Frontend:** plantillas de Django para el área del entrenador y del administrador, y una vista **React 18 (Vite)** para el horario semanal del socio, que consume la API REST del backend.
 

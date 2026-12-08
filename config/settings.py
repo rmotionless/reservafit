@@ -16,6 +16,11 @@ DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
+# Render publica el dominio del servicio en RENDER_EXTERNAL_HOSTNAME.
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+    CSRF_TRUSTED_ORIGINS.append(f"https://{os.environ['RENDER_EXTERNAL_HOSTNAME']}")
+
 # Despliegue en Vercel (funciones serverless): se aceptan los dominios *.vercel.app.
 ON_VERCEL = bool(os.environ.get("VERCEL"))
 if ON_VERCEL:
@@ -118,4 +123,6 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 3600
+    SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "True").lower() == "true"
+    SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]  # comprobación de salud interna de la plataforma
     SECURE_CONTENT_TYPE_NOSNIFF = True

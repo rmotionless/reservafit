@@ -71,7 +71,13 @@ Cubren la lógica de aforo y lista de espera, los permisos por rol en la API y e
 
 ## Despliegue
 
-`build.sh` instala dependencias, recoge estáticos, migra y carga los datos de ejemplo. El servidor de aplicación es `gunicorn config.wsgi`. Variables de entorno necesarias: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`.
+La aplicación se puede desplegar de dos formas. Ninguna necesita secretos en el repositorio.
+
+**Render (recomendado, con PostgreSQL):** en Render, *New → Blueprint* y elegir este repositorio. `render.yaml` crea el servicio web y la base de datos PostgreSQL, genera `SECRET_KEY` y enlaza `DATABASE_URL`. `build.sh` instala dependencias, recoge estáticos, migra y carga los datos de ejemplo; el servidor es `gunicorn config.wsgi`. El dominio `*.onrender.com` se añade solo a `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS`.
+
+**Vercel:** importar el repositorio en Vercel (preset Django) y definir `SECRET_KEY`. `pyproject.toml` compila la vista React durante el build. Con `DATABASE_URL` (por ejemplo, Neon desde el Marketplace de Vercel) los datos son persistentes; sin ella se usa una base SQLite de demostración que se recrea con los datos de ejemplo al arrancar cada instancia.
+
+Variables de entorno: `SECRET_KEY`, `DEBUG` (False en producción), `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, `DEMO_PASSWORD` (opcional).
 
 ## Estructura
 

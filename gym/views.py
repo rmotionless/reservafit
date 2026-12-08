@@ -65,7 +65,7 @@ def toggle_attendance(request, pk):
     booking = get_object_or_404(Booking, pk=pk, session__trainer=request.user, status=Booking.Status.CONFIRMED)
     booking.attended = not booking.attended
     booking.save(update_fields=["attended"])
-    messages.success(request, f"Asistencia de {booking.member.username} actualizada.")
+    messages.success(request, f"Asistencia de {booking.member.get_full_name() or booking.member.username} actualizada.")
     return redirect("trainer_session_detail", pk=booking.session_id)
 
 

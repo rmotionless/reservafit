@@ -1,0 +1,25 @@
+:root { --bg:#f6f7f9; --fg:#14181f; --muted:#5b6472; --card:#fff; --line:#e3e6eb; --accent:#e4572e; --ok:#2a9d5c; --warn:#c98a00; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--fg); }
+a { color: var(--accent); }
+.topbar { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; padding:.8rem 1.2rem; background:var(--fg); color:#fff; }
+.topbar a { color:#fff; text-decoration:none; margin-right:1rem; }
+.brand { font-weight:800; letter-spacing:.02em; }
+.container { max-width:1100px; margin:0 auto; padding:1.5rem 1rem 3rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1.5rem; }
+.narrow { max-width:380px; margin:3rem auto; }
+label { display:block; margin:.8rem 0; font-size:.9rem; color:var(--muted); }
+input { display:block; width:100%; padding:.6rem; margin-top:.3rem; border:1px solid var(--line); border-radius:8px; font:inherit; }
+button { font:inherit; padding:.5rem .9rem; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+button.link { background:none; border:none; color:#fff; padding:0; text-decoration:underline; }
+form.inline { display:inline; }
+.table { width:100%; border-collapse:collapse; background:var(--card); border-radius:12px; overflow:hidden; }
+.table th, .table td { text-align:left; padding:.7rem .8rem; border-bottom:1px solid var(--line); }
+.badge { font-size:.8rem; padding:.15rem .5rem; border-radius:999px; background:var(--line); }
+.badge.confirmed { background:#dcf3e5; color:var(--ok); }
+.badge.waitlist { background:#fdf0d2; color:var(--warn); }
+.badge.cancelled { background:#eee; color:var(--muted); }
+.flash { background:#dcf3e5; padding:.6rem .9rem; border-radius:8px; margin-bottom:1rem; }
+.error { color:#b3261e; }
+@media (max-width:640px){ .table th:nth-child(3), .table td:nth-child(3){ display:none; } }

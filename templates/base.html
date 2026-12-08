@@ -1,0 +1,34 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ReservaFit{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'home' %}">ReservaFit</a>
+    {% if user.is_authenticated %}
+    <nav>
+      {% if user.profile.role == 'member' %}
+        <a href="{% url 'schedule' %}">Horario</a>
+        <a href="{% url 'my_bookings' %}">Mis reservas</a>
+      {% elif user.profile.role == 'trainer' %}
+        <a href="{% url 'trainer_sessions' %}">Mis sesiones</a>
+      {% else %}
+        <a href="{% url 'admin:index' %}">Administración</a>
+      {% endif %}
+      <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}
+        <button class="link">Salir ({{ user.username }})</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main class="container">
+    {% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

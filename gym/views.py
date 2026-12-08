@@ -1,0 +1,69 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from .models import Booking, Profile, Session
+from .permissions import role_of
+
+
+def role_required(*roles):
+    def decorator(view):
+        @login_required
+        def wrapped(request, *args, **kwargs):
+            if role_of(request.user) not in roles:
+                raise PermissionDenied
+            return view(request, *args, **kwargs)
+        return wrapped
+    return decorator
+
+
+@login_required
+def home(request):
+    role = role_of(request.user)
+    if role == Profile.Role.TRAINER:
+        return redirect("trainer_sessions")
+    if role == Profile.Role.ADMIN:
+        return redirect("admin:index")
+    return redirect("schedule")
+
+
+@role_required(Profile.Role.MEMBER)
+def schedule(request):
+    """Punto de montaje de la SPA de React (horario semanal)."""
+    return render(request, "gym/schedule.html")
+
+
+@role_required(Profile.Role.MEMBER)
+def my_bookings(request):
+    bookings = request.user.bookings.select_related("session__class_type", "session__trainer").order_by("-session__starts_at")
+    return render(request, "gym/my_bookings.html", {"bookings": bookings})
+
+
+@role_required(Profile.Role.TRAINER)
+def trainer_sessions(request):
+    sessions = (
+        Session.objects.filter(trainer=request.user, starts_at__gte=timezone.now() - timezone.timedelta(days=7))
+        .select_related("class_type")
+        .prefetch_related("bookings")
+    )
+    return render(request, "gym/trainer_sessions.html", {"sessions": sessions})
+
+
+@role_required(Profile.Role.TRAINER)
+def trainer_session_detail(request, pk):
+    session = get_object_or_404(Session.objects.select_related("class_type"), pk=pk, trainer=request.user)
+    bookings = session.bookings.exclude(status=Booking.Status.CANCELLED).select_related("member")
+    return render(request, "gym/trainer_session_detail.html", {"session": session, "bookings": bookings})
+
+
+@require_POST
+@role_required(Profile.Role.TRAINER)
+def toggle_attendance(request, pk):
+    booking = get_object_or_404(Booking, pk=pk, session__trainer=request.user, status=Booking.Status.CONFIRMED)
+    booking.attended = not booking.attended
+    booking.save(update_fields=["attended"])
+    messages.success(request, f"Asistencia de {booking.member.username} actualizada.")
+    return redirect("trainer_session_detail", pk=booking.session_id)

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Panel de gerencia · ReservaFit{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'app/dashboard.css' %}">{% endblock %}
+{% block content %}
+{% csrf_token %}
+<div id="root"></div>
+<noscript>Necesitas JavaScript para ver el panel.</noscript>
+<script type="module" src="{% static 'app/dashboard.js' %}"></script>
+{% endblock %}

@@ -2,26 +2,33 @@
 {% block title %}{{ session }} · ReservaFit{% endblock %}
 {% block content %}
 <p><a href="{% url 'trainer_sessions' %}">← Mis sesiones</a></p>
-<h1>{{ session.class_type.name }}</h1>
-<p>{{ session.starts_at|date:"l d/m/Y H:i" }} · {{ session.confirmed_count }} de {{ session.capacity }} plazas</p>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ session.starts_at|date:"l d/m/Y · H:i" }}</p>
+    <h1>{{ session.class_type.name }}</h1>
+    <p class="lede" style="margin:0">{{ session.confirmed_count }} de {{ session.capacity }} plazas ocupadas</p>
+  </div>
+</div>
+<div class="table-wrap">
 <table class="table">
   <thead><tr><th>Socio</th><th>Estado</th><th>Asistencia</th></tr></thead>
   <tbody>
   {% for b in bookings %}
     <tr>
-      <td>{{ b.member.get_full_name|default:b.member.username }}</td>
+      <td><strong>{{ b.member.get_full_name|default:b.member.username }}</strong></td>
       <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
       <td>
         {% if b.status == 'confirmed' %}
         <form method="post" action="{% url 'toggle_attendance' b.pk %}">{% csrf_token %}
-          <button class="{% if b.attended %}primary{% endif %}">{{ b.attended|yesno:"Asistió ✓,Marcar asistencia" }}</button>
+          <button class="{% if b.attended %}primary{% endif %}" aria-pressed="{{ b.attended|yesno:'true,false' }}">{{ b.attended|yesno:"Asistió ✓,Marcar asistencia" }}</button>
         </form>
-        {% else %}—{% endif %}
+        {% else %}<span class="muted">—</span>{% endif %}
       </td>
     </tr>
   {% empty %}
-    <tr><td colspan="3">Nadie ha reservado todavía.</td></tr>
+    <tr><td colspan="3" class="muted">Nadie ha reservado todavía.</td></tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}

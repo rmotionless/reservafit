@@ -15,3 +15,10 @@ class IsMember(BasePermission):
 
     def has_permission(self, request, view):
         return role_of(request.user) == Profile.Role.MEMBER
+
+
+class IsManager(BasePermission):
+    message = "Solo la gerencia puede ver las estadísticas."
+
+    def has_permission(self, request, view):
+        return role_of(request.user) == Profile.Role.ADMIN

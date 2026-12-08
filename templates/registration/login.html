@@ -1,14 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Entrar · ReservaFit{% endblock %}
 {% block content %}
-<section class="card narrow">
-  <h1>Entrar</h1>
-  {% if form.errors %}<p class="error">Usuario o contraseña incorrectos.</p>{% endif %}
-  <form method="post">{% csrf_token %}
-    <label>Usuario <input name="username" autocomplete="username" required></label>
-    <label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
-    <input type="hidden" name="next" value="{{ next }}">
-    <button class="primary">Entrar</button>
-  </form>
-</section>
+<div class="auth">
+  <section class="auth-hero">
+    <p class="eyebrow">Reservas para gimnasios y estudios</p>
+    <h1>Tu plaza, <em>sin colas</em><br>ni mensajes de WhatsApp.</h1>
+    <p class="lede">Los socios reservan en un clic, la lista de espera se mueve sola y la gerencia ve en tiempo real qué clases funcionan.</p>
+    <ul class="feature-list">
+      <li><span class="tick">✓</span><span><b>Sin sobreventa.</b> El aforo se respeta aunque dos personas reserven a la vez.</span></li>
+      <li><span class="tick">✓</span><span><b>Coach con IA.</b> Recomienda clases según tu objetivo y tu historial.</span></li>
+      <li><span class="tick">✓</span><span><b>Panel de gerencia.</b> Ocupación, asistencia y horas punta de un vistazo.</span></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">Entrar</h2>
+    {% if form.errors %}<p class="error" role="alert">Usuario o contraseña incorrectos.</p>{% endif %}
+    <form method="post">{% csrf_token %}
+      <label>Usuario <input id="id_username" name="username" autocomplete="username" required autofocus></label>
+      <label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="primary" style="width:100%">Entrar</button>
+    </form>
+    <div class="demo-users">
+      Cuentas de demostración (contraseña <code>ReservaFit2026!</code>):
+      <div class="chips">
+        <button type="button" data-user="socio1">socio1 · socia</button>
+        <button type="button" data-user="entrenador1">entrenador1</button>
+        <button type="button" data-user="admin">admin · gerencia</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+  // Rellena solo el usuario: la contraseña la escribe quien prueba la demo.
+  document.querySelectorAll("[data-user]").forEach((b) =>
+    b.addEventListener("click", () => {
+      document.getElementById("id_username").value = b.dataset.user;
+      document.querySelector("[name=password]").focus();
+    })
+  );
+</script>
 {% endblock %}

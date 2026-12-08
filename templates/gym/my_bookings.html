@@ -1,21 +1,29 @@
 {% extends "base.html" %}
 {% block title %}Mis reservas · ReservaFit{% endblock %}
 {% block content %}
-<h1>Mis reservas</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Tu actividad</p>
+    <h1>Mis reservas</h1>
+  </div>
+  <a class="btn primary" href="{% url 'schedule' %}">Reservar otra clase</a>
+</div>
+<div class="table-wrap">
 <table class="table">
-  <thead><tr><th>Clase</th><th>Fecha</th><th>Entrenador</th><th>Estado</th><th>Asistencia</th></tr></thead>
+  <thead><tr><th>Clase</th><th>Fecha</th><th class="hide-sm">Entrenador</th><th>Estado</th><th>Asistencia</th></tr></thead>
   <tbody>
   {% for b in bookings %}
     <tr>
-      <td>{{ b.session.class_type.name }}</td>
-      <td>{{ b.session.starts_at|date:"D d/m H:i" }}</td>
-      <td>{{ b.session.trainer.get_full_name|default:b.session.trainer.username }}</td>
+      <td><strong>{{ b.session.class_type.name }}</strong></td>
+      <td>{{ b.session.starts_at|date:"D d/m · H:i" }}</td>
+      <td class="hide-sm muted">{{ b.session.trainer.get_full_name|default:b.session.trainer.username }}</td>
       <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
-      <td>{% if b.session.is_past %}{{ b.attended|yesno:"Asistió,No asistió" }}{% else %}—{% endif %}</td>
+      <td class="muted">{% if b.session.is_past and b.status == 'confirmed' %}{{ b.attended|yesno:"Asistió,No asistió" }}{% else %}—{% endif %}</td>
     </tr>
   {% empty %}
-    <tr><td colspan="5">Aún no tienes reservas. <a href="{% url 'schedule' %}">Ver el horario</a>.</td></tr>
+    <tr><td colspan="5" class="muted">Aún no tienes reservas. <a href="{% url 'schedule' %}">Ver el horario</a>.</td></tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}

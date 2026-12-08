@@ -1,17 +1,20 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// El build se escribe en static/schedule/ para que Django lo sirva con WhiteNoise.
+// Dos vistas React (horario del socio y panel de gerencia) compiladas en static/app/
+// con nombres fijos para que las plantillas de Django las enlacen con {% static %}.
 export default defineConfig({
   plugins: [react()],
   build: {
-    outDir: "../static/schedule",
+    outDir: "../static/app",
     emptyOutDir: true,
     rollupOptions: {
-      input: "src/main.jsx",
+      input: { schedule: "src/schedule/main.jsx", dashboard: "src/dashboard/main.jsx" },
       output: {
-        entryFileNames: "schedule.js",
-        assetFileNames: (a) => (a.name && a.name.endsWith(".css") ? "schedule.css" : "[name][extname]"),
+        entryFileNames: "[name].js",
+        chunkFileNames: "[name].js",
+        assetFileNames: "[name][extname]",
+        manualChunks: (id) => (id.includes("node_modules") ? "vendor" : undefined),
       },
     },
   },

@@ -17,6 +17,8 @@ services:
         fromDatabase:
           name: reservafit-db
           property: connectionString
+      - key: ANTHROPIC_API_KEY  # opcional: actívala en el panel de Render para el coach IA
+        sync: false
       - key: WEB_CONCURRENCY
         value: 2
 

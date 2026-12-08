@@ -1,20 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Mis sesiones · ReservaFit{% endblock %}
 {% block content %}
-<h1>Mis sesiones</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Entrenador</p>
+    <h1>Mis sesiones</h1>
+    <p class="lede" style="margin:0">Desde la semana pasada en adelante. Entra en una sesión para pasar lista.</p>
+  </div>
+</div>
+<div class="table-wrap">
 <table class="table">
   <thead><tr><th>Clase</th><th>Fecha</th><th>Ocupación</th><th></th></tr></thead>
   <tbody>
   {% for s in sessions %}
+    {% with conf=s.confirmed_count %}
     <tr>
-      <td>{{ s.class_type.name }}</td>
-      <td>{{ s.starts_at|date:"D d/m H:i" }}</td>
-      <td>{{ s.confirmed_count }} / {{ s.capacity }}</td>
-      <td><a href="{% url 'trainer_session_detail' s.pk %}">Ver asistentes</a></td>
+      <td><strong>{{ s.class_type.name }}</strong></td>
+      <td>{{ s.starts_at|date:"D d/m · H:i" }}{% if s.is_past %} <span class="badge">Pasada</span>{% endif %}</td>
+      <td style="min-width:140px">
+        <div class="muted" style="font-size:.85rem;margin-bottom:.3rem">{{ conf }} / {{ s.capacity }}</div>
+        <div class="meter{% if conf >= s.capacity %} full{% endif %}"><span style="width:{% widthratio conf s.capacity 100 %}%"></span></div>
+      </td>
+      <td style="text-align:right"><a class="btn" href="{% url 'trainer_session_detail' s.pk %}">Ver asistentes</a></td>
     </tr>
+    {% endwith %}
   {% empty %}
-    <tr><td colspan="4">No tienes sesiones asignadas.</td></tr>
+    <tr><td colspan="4" class="muted">No tienes sesiones asignadas.</td></tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}

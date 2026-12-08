@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Horario · ReservaFit{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'schedule/schedule.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'app/schedule.css' %}">{% endblock %}
 {% block content %}
 {% csrf_token %}
-<div id="root" data-api="/api/"></div>
+<div id="root" data-name="{{ user.first_name|default:user.username }}"></div>
 <noscript>Necesitas JavaScript para ver el horario.</noscript>
-<script type="module" src="{% static 'schedule/schedule.js' %}"></script>
+<script type="module" src="{% static 'app/schedule.js' %}"></script>
 {% endblock %}

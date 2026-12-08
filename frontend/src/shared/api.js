@@ -15,3 +15,5 @@ async function request(path, options = {}) {
 export const getSessions = (from) => request(`sessions/${from ? `?from=${from}` : ""}`);
 export const bookSession = (sessionId) => request("bookings/", { method: "POST", body: JSON.stringify({ session_id: sessionId }) });
 export const cancelBooking = (bookingId) => request(`bookings/${bookingId}/cancel/`, { method: "POST" });
+export const getStats = () => request("stats/");
+export const askCoach = (goal) => request("coach/", { method: "POST", body: JSON.stringify({ goal }) });

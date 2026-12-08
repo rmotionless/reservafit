@@ -3,31 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d10">
   <title>{% block title %}ReservaFit{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   {% block head %}{% endblock %}
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{% url 'home' %}">ReservaFit</a>
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">RF</span>ReservaFit</a>
     {% if user.is_authenticated %}
-    <nav>
+    {% with url=request.resolver_match.url_name %}
+    <nav aria-label="Principal">
       {% if user.profile.role == 'member' %}
-        <a href="{% url 'schedule' %}">Horario</a>
-        <a href="{% url 'my_bookings' %}">Mis reservas</a>
+        <a href="{% url 'schedule' %}" {% if url == 'schedule' %}class="active" aria-current="page"{% endif %}>Horario</a>
+        <a href="{% url 'my_bookings' %}" {% if url == 'my_bookings' %}class="active" aria-current="page"{% endif %}>Mis reservas</a>
       {% elif user.profile.role == 'trainer' %}
-        <a href="{% url 'trainer_sessions' %}">Mis sesiones</a>
+        <a href="{% url 'trainer_sessions' %}" {% if url == 'trainer_sessions' or url == 'trainer_session_detail' %}class="active" aria-current="page"{% endif %}>Mis sesiones</a>
       {% else %}
-        <a href="{% url 'admin:index' %}">Administración</a>
+        <a href="{% url 'manager_dashboard' %}" {% if url == 'manager_dashboard' %}class="active" aria-current="page"{% endif %}>Panel</a>
+        <a href="{% url 'admin:index' %}">Gestión</a>
       {% endif %}
-      <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}
-        <button class="link">Salir ({{ user.username }})</button>
-      </form>
+      <span class="who">
+        <span class="avatar" aria-hidden="true">{{ user.first_name|default:user.username|first|upper }}</span>
+        <span class="name muted">{{ user.get_full_name|default:user.username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}
+          <button class="link">Salir</button>
+        </form>
+      </span>
     </nav>
+    {% endwith %}
     {% endif %}
   </header>
   <main class="container">
-    {% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}
+    {% for message in messages %}<div class="flash" role="status">{{ message }}</div>{% endfor %}
     {% block content %}{% endblock %}
   </main>
 </body>

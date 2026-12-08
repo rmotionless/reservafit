@@ -26,7 +26,7 @@ def home(request):
     if role == Profile.Role.TRAINER:
         return redirect("trainer_sessions")
     if role == Profile.Role.ADMIN:
-        return redirect("admin:index")
+        return redirect("manager_dashboard")
     return redirect("schedule")
 
 
@@ -67,3 +67,9 @@ def toggle_attendance(request, pk):
     booking.save(update_fields=["attended"])
     messages.success(request, f"Asistencia de {booking.member.username} actualizada.")
     return redirect("trainer_session_detail", pk=booking.session_id)
+
+
+@role_required(Profile.Role.ADMIN)
+def manager_dashboard(request):
+    """Punto de montaje del panel de gerencia en React."""
+    return render(request, "gym/dashboard.html")

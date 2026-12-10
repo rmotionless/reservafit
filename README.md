@@ -19,7 +19,7 @@ Aplicación web para gestionar las reservas de clases de un centro deportivo peq
 
 | Rol | Qué puede hacer |
 |---|---|
-| Gerencia (administrador) | Panel con métricas y recomendaciones (React, `/gerencia/`) y gestión de usuarios, clases y sesiones en `/admin/`. |
+| Gerencia (administrador) | Panel con métricas y recomendaciones (React, `/gerencia/`), alta de sesiones con un formulario validado (`/gerencia/sesiones/nueva/`: fecha futura, aforo de 1 a 60, sin solapes del entrenador y repetición semanal) y gestión de usuarios, clases y sesiones en `/admin/`. |
 | Entrenador | Ve sus sesiones, la lista de asistentes y marca la asistencia (`/entrenador/`). |
 | Socio | Consulta el horario, pide recomendaciones al coach IA, reserva o cancela plaza (React, `/horario/`) y ve su historial (`/mis-reservas/`). |
 
@@ -81,7 +81,7 @@ Autenticación por sesión de Django; las peticiones de escritura llevan la cabe
 python manage.py test gym
 ```
 
-Cubren la lógica de aforo y lista de espera, los permisos por rol en la API, el panel del entrenador, las métricas de gerencia y el coach: modo por reglas, modo IA con el cliente simulado (ids inventados descartados, rechazo o error → reglas) y una prueba con el SDK real sobre un transporte HTTP simulado que comprueba la petición que se enviaría a la API. Ningún test llama a la API real.
+27 tests. Cubren la lógica de aforo y lista de espera, el formulario de alta de sesiones (fecha, aforo, solapes del entrenador, repeticiones y permisos), los permisos por rol en la API, el panel del entrenador, las métricas de gerencia y el coach: modo por reglas, modo IA con el cliente simulado (ids inventados descartados, rechazo o error → reglas) y una prueba con el SDK real sobre un transporte HTTP simulado que comprueba la petición que se enviaría a la API. Ningún test llama a la API real.
 
 ## Despliegue
 
@@ -100,6 +100,7 @@ Las llamadas a Claude activan el *fallback* del servidor (`fallbacks: "default"`
 ```
 config/        Configuración de Django (settings, urls)
 gym/           App principal: modelos, lógica de reservas, API, vistas, tests y comando seed_demo
+  forms.py     Formulario validado de alta de sesiones (gerencia)
   coach.py     Coach IA (Claude + recomendador por reglas)
   stats.py     Métricas del panel de gerencia
 templates/     Plantillas HTML

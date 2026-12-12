@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sesiones · ReservaFit{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Gerencia</p>
+    <h1>Próximas sesiones</h1>
+    <p class="lede" style="margin:0">Las 60 siguientes, con su entrenador y la ocupación.</p>
+  </div>
+  <a class="btn primary" href="{% url 'manager_session_create' %}">Nueva sesión</a>
+</div>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Clase</th><th>Fecha</th><th>Entrenador</th><th>Ocupación</th></tr></thead>
+  <tbody>
+  {% for s in sessions %}
+    {% with conf=s.confirmed_count %}
+    <tr>
+      <td><strong>{{ s.class_type.name }}</strong></td>
+      <td>{{ s.starts_at|date:"D d/m · H:i" }}</td>
+      <td>{{ s.trainer.get_full_name|default:s.trainer.username }}</td>
+      <td style="min-width:140px">
+        <div class="muted" style="font-size:.85rem;margin-bottom:.3rem">{{ conf }} / {{ s.capacity }}</div>
+        <div class="meter{% if conf >= s.capacity %} full{% endif %}"><span style="width:{% widthratio conf s.capacity 100 %}%"></span></div>
+      </td>
+    </tr>
+    {% endwith %}
+  {% empty %}
+    <tr><td colspan="4" class="muted">No hay sesiones programadas.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

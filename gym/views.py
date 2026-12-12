@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from .forms import SessionForm
 from .models import Booking, Profile, Session
 from .permissions import role_of
 
@@ -73,3 +74,26 @@ def toggle_attendance(request, pk):
 def manager_dashboard(request):
     """Punto de montaje del panel de gerencia en React."""
     return render(request, "gym/dashboard.html")
+
+
+@role_required(Profile.Role.ADMIN)
+def manager_sessions(request):
+    """Próximas sesiones del centro, para la gerencia."""
+    sessions = (
+        Session.objects.filter(starts_at__gte=timezone.now())
+        .select_related("class_type", "trainer")
+        .prefetch_related("bookings")[:60]
+    )
+    return render(request, "gym/manager_sessions.html", {"sessions": sessions})
+
+
+@role_required(Profile.Role.ADMIN)
+def manager_session_create(request):
+    """Formulario validado para crear una sesión (y, si se pide, repetirla varias semanas)."""
+    form = SessionForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        created = form.save_all()
+        n = len(created)
+        messages.success(request, f"{'Sesión creada' if n == 1 else f'{n} sesiones creadas'}: {created[0]}.")
+        return redirect("manager_sessions")
+    return render(request, "gym/manager_session_form.html", {"form": form})

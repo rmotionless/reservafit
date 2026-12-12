@@ -3,6 +3,7 @@
 Los valores sensibles se leen de variables de entorno (ver .env.example).
 """
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -106,6 +107,9 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+if "test" in sys.argv[1:2]:
+    # Los tests no dependen de haber ejecutado collectstatic.
+    STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
 if ON_VERCEL:
     # En Vercel no hay collectstatic: WhiteNoise sirve los ficheros directamente desde las apps.
     STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}

@@ -271,3 +271,62 @@ class CoachAITests(DemoDataMixin, TestCase):
         self.assertEqual(body["fallbacks"], "default")
         self.assertEqual(body["output_config"]["effort"], "low")
         self.assertEqual(body["output_config"]["format"]["type"], "json_schema")
+
+
+# --- Formulario de alta de sesiones (gerencia) ---------------------------------
+
+from .forms import SessionForm
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class SessionFormTests(TestCase):
+    def setUp(self):
+        self.manager = make_user("g", Profile.Role.ADMIN)
+        self.trainer = make_user("t", Profile.Role.TRAINER)
+        self.member = make_user("m", Profile.Role.MEMBER)
+        self.ct = ClassType.objects.create(name="Yoga", duration_minutes=60)
+        self.start = (timezone.now() + timedelta(days=2)).replace(hour=18, minute=0, second=0, microsecond=0)
+
+    def data(self, **kw):
+        d = {
+            "class_type": self.ct.pk,
+            "trainer": self.trainer.pk,
+            "starts_at": timezone.localtime(self.start).strftime("%Y-%m-%dT%H:%M"),
+            "capacity": 12,
+            "repeat_weeks": 0,
+        }
+        d.update(kw)
+        return d
+
+    def test_creates_session_and_weekly_repeats(self):
+        self.client.force_login(self.manager)
+        r = self.client.post(reverse("manager_session_create"), self.data(repeat_weeks=2))
+        self.assertRedirects(r, reverse("manager_sessions"))
+        starts = list(Session.objects.order_by("starts_at").values_list("starts_at", flat=True))
+        self.assertEqual(len(starts), 3)
+        self.assertEqual(starts[2] - starts[0], timedelta(weeks=2))
+
+    def test_rejects_past_date_and_bad_capacity(self):
+        past = timezone.localtime(timezone.now() - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M")
+        form = SessionForm(self.data(starts_at=past, capacity=0))
+        self.assertFalse(form.is_valid())
+        self.assertIn("starts_at", form.errors)
+        self.assertIn("capacity", form.errors)
+
+    def test_rejects_trainer_overlap(self):
+        Session.objects.create(class_type=self.ct, trainer=self.trainer, starts_at=self.start + timedelta(minutes=30))
+        form = SessionForm(self.data())
+        self.assertFalse(form.is_valid())
+        self.assertIn("se solapa", str(form.non_field_errors()))
+        # Una hora después ya no se solapa (la clase dura 60 minutos).
+        later = timezone.localtime(self.start + timedelta(minutes=90)).strftime("%Y-%m-%dT%H:%M")
+        self.assertTrue(SessionForm(self.data(starts_at=later)).is_valid())
+
+    def test_only_trainers_can_be_assigned(self):
+        form = SessionForm(self.data(trainer=self.member.pk))
+        self.assertFalse(form.is_valid())
+        self.assertIn("trainer", form.errors)
+
+    def test_only_manager_can_open_form(self):
+        self.client.force_login(self.trainer)
+        self.assertEqual(self.client.get(reverse("manager_session_create")).status_code, 403)

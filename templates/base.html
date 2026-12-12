@@ -24,6 +24,7 @@
         <a href="{% url 'trainer_sessions' %}" {% if url == 'trainer_sessions' or url == 'trainer_session_detail' %}class="active" aria-current="page"{% endif %}>Mis sesiones</a>
       {% else %}
         <a href="{% url 'manager_dashboard' %}" {% if url == 'manager_dashboard' %}class="active" aria-current="page"{% endif %}>Panel</a>
+        <a href="{% url 'manager_sessions' %}" {% if url == 'manager_sessions' or url == 'manager_session_create' %}class="active" aria-current="page"{% endif %}>Sesiones</a>
         <a href="{% url 'admin:index' %}">Gestión</a>
       {% endif %}
       <span class="who">

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Nueva sesión · ReservaFit{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Gerencia</p>
+    <h1>Nueva sesión</h1>
+    <p class="lede" style="margin:0">El servidor comprueba la fecha, el aforo y que el entrenador no tenga otra clase a la misma hora.</p>
+  </div>
+</div>
+<section class="card" style="max-width:560px">
+  {% if form.non_field_errors %}
+    <div class="error" role="alert">{% for e in form.non_field_errors %}<p style="margin:0 0 .5rem">{{ e }}</p>{% endfor %}</div>
+  {% endif %}
+  <form method="post" novalidate>{% csrf_token %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}
+        {{ field }}
+        {% if field.help_text %}<span class="muted" style="display:block;font-weight:400;margin-top:.3rem">{{ field.help_text }}</span>{% endif %}
+        {% for e in field.errors %}<span class="error" role="alert" style="display:block;margin-top:.3rem">{{ e }}</span>{% endfor %}
+      </label>
+    {% endfor %}
+    <div style="display:flex;gap:.6rem;margin-top:1.2rem">
+      <button class="primary">Crear sesión</button>
+      <a class="btn" href="{% url 'manager_sessions' %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

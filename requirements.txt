@@ -2,12 +2,12 @@ anthropic==2.18.0
 asgiref==3.13.0
 dj-database-url==2.3.0
 Django==5.2.20
-djangorestframework==3.16.1
+djangorestframework==3.18.2
 gunicorn==23.0.0
 packaging==26.4
 psycopg-binary==3.2.13
 psycopg==3.2.13
-python-dotenv==1.1.1
+python-dotenv==1.2.2
 sqlparse==0.6.1
 typing_extensions==4.16.0
 whitenoise==6.9.0

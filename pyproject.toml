@@ -5,12 +5,12 @@ description = "Reservas de clases para centros deportivos (Django + React)"
 requires-python = ">=3.12"
 dependencies = [
     "Django==5.2.20",
-    "djangorestframework==3.16.1",
+    "djangorestframework==3.18.2",
     "dj-database-url==2.3.0",
     "whitenoise==6.9.0",
     "gunicorn==23.0.0",
     "psycopg[binary]==3.2.13",
-    "python-dotenv==1.1.1",
+    "python-dotenv==1.2.2",
     "anthropic==2.18.0",
 ]
 
